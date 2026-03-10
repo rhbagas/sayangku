@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Surat Tulus Raihan untuk Melisa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'serif': ['"Playfair Display"', 'serif'],
+                        'sans': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#e76f51',
+                        darkText: '#1f2937',
+                        lightText: '#f3f4f6',
+                        darkBg: '#0f0f15',
+                        lightBg: '#fdfbf7',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { 
+            transition: background-color 0.7s cubic-bezier(0.4, 0, 0.2, 1), color 0.7s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* Glassmorphism adaptif */
+        .glass {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: #1f2937; /* Default dark text for light mode */
+        }
+        .dark .glass {
+            background: rgba(30, 30, 40, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #f3f4f6; /* Light text for dark mode */
+        }
+        
+        /* Animasi Buka Surat */
+        @keyframes unfold {
+            0% { transform: rotateX(-30deg) translateY(20px); opacity: 0; }
+            100% { transform: rotateX(0deg) translateY(0); opacity: 1; }
+        }
+        .letter-unfold {
+            transform-origin: top;
+            animation: unfold 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .btn-premium {
+            background: linear-gradient(135deg, #e76f51 0%, #d65d40 100%);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(231, 111, 81, 0.3);
+            color: white !important; /* Button text always white for contrast */
+        }
+        .btn-premium:active {
+            transform: scale(0.96);
+        }
+
+        #bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+        
+        /* Efek Tekstur Kertas Adaptif */
+        .paper-texture {
+            background-color: #ffffff;
+            background-image: radial-gradient(#d1d1d1 0.5px, transparent 0.5px);
+            background-size: 24px 24px;
+        }
+        .dark .paper-texture {
+            background-color: #1a1a24;
+            background-image: radial-gradient(#333344 0.5px, transparent 0.5px);
+        }
+
+        .custom-scroll::-webkit-scrollbar { width: 3px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #e76f51; border-radius: 10px; }
+    </style>
+</head>
+<body class="light bg-lightBg text-darkText font-sans min-h-screen flex flex-col items-center">
+
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- NAVIGATION HEADER -->
+    <header class="w-full max-w-lg flex justify-between items-center p-6 z-50">
+        <div class="text-[10px] font-bold tracking-[0.2em] opacity-50 uppercase dark:text-lightText/60">Pesan Pribadi</div>
+        <button onclick="toggleDarkMode()" class="glass w-10 h-10 rounded-full flex items-center justify-center shadow-md hover:scale-110 transition-transform">
+            <span id="mode-icon" class="text-lg">🌙</span>
+        </button>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main id="app-container" class="w-full max-w-lg px-4 flex-grow flex items-center justify-center pb-24">
+        
+        <!-- SECTION 1: INTRO -->
+        <div id="section-intro" class="glass p-10 rounded-[2.5rem] text-center w-full animate-fade-in shadow-2xl relative overflow-hidden">
+            <div class="text-5xl mb-8">✉️</div>
+            <h1 class="font-serif text-3xl font-bold mb-3 tracking-tight dark:text-lightText">Untuk Melisa</h1>
+            <p class="text-[13px] opacity-70 mb-12 italic dark:text-lightText/70">Sebuah pesan yang ditulis dengan ketulusan.</p>
+            <button onclick="startJourney()" class="btn-premium w-full font-semibold py-4 rounded-2xl">
+                Buka Surat
+            </button>
+        </div>
+
+        <!-- SECTION 2: LOADING -->
+        <div id="section-loading" class="hidden glass p-10 rounded-[2.5rem] text-center w-full shadow-2xl">
+            <div class="relative w-14 h-14 mx-auto mb-6">
+                <div class="absolute inset-0 border-4 border-primary/20 rounded-full"></div>
+                <div class="absolute inset-0 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+            </div>
+            <h2 class="font-serif text-lg mb-1 italic dark:text-lightText">Mempersiapkan Kata...</h2>
+            <p id="loading-text" class="text-[9px] opacity-50 font-mono tracking-widest uppercase">Syncing Heartbeats</p>
+        </div>
+
+        <!-- SECTION 3: JOURNEY SLIDES -->
+        <div id="section-journey" class="hidden glass p-8 md:p-12 rounded-[2.5rem] w-full shadow-2xl relative">
+            <div id="journey-content" class="min-h-[180px] flex items-center justify-center text-center text-lg md:text-xl font-serif leading-relaxed italic dark:text-lightText/90">
+                <!-- Konten via JS -->
+            </div>
+            <div class="mt-8 flex flex-col items-center gap-6">
+                <button onclick="nextStep()" class="btn-premium w-full font-bold py-4 rounded-2xl flex items-center justify-center gap-2">
+                    Lanjut <span class="text-lg">→</span>
+                </button>
+                <div class="flex gap-2">
+                    <div id="dot-0" class="w-1.5 h-1.5 rounded-full bg-primary/20 transition-all duration-300"></div>
+                    <div id="dot-1" class="w-1.5 h-1.5 rounded-full bg-primary/20 transition-all duration-300"></div>
+                    <div id="dot-2" class="w-1.5 h-1.5 rounded-full bg-primary/20 transition-all duration-300"></div>
+                    <div id="dot-3" class="w-1.5 h-1.5 rounded-full bg-primary/20 transition-all duration-300"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 4: THE FORMAL LETTER -->
+        <div id="section-letter" class="hidden w-full perspective-[1000px]">
+            <div class="letter-unfold glass p-6 md:p-10 rounded-2xl w-full shadow-2xl paper-texture relative border-t-8 border-primary/60">
+                <div class="flex justify-between items-center mb-8 opacity-40 text-[9px] font-mono tracking-widest dark:text-lightText/40">
+                    <span>INDEX: RM-2026</span>
+                    <span>WONOSOBO, INDONESIA</span>
+                </div>
+                
+                <h2 class="font-serif text-xl font-bold text-center mb-8 tracking-[0.2em] uppercase opacity-90 dark:text-lightText">Surat Pengakuan</h2>
+
+                <div class="max-h-[40vh] overflow-y-auto pr-3 custom-scroll mb-10">
+                    <p id="typewriter" class="font-serif text-[15px] md:text-base leading-relaxed text-justify whitespace-pre-wrap italic dark:text-lightText/90"></p>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-8 text-[11px] mb-12 border-t border-primary/10 pt-8 dark:text-lightText/60">
+                    <div class="text-center italic">
+                        <p class="opacity-50 mb-10">Penerima Maaf,</p>
+                        <p class="font-bold border-b border-primary/20 pb-1 text-darkText dark:text-lightText">Melisa Apriliani</p>
+                    </div>
+                    <div class="text-center italic">
+                        <p class="opacity-50 mb-10">Pemohon Maaf,</p>
+                        <p class="font-bold border-b border-primary/20 pb-1 text-darkText dark:text-lightText">Raihan Bagas D.</p>
+                    </div>
+                </div>
+
+                <div id="final-action" class="text-center p-6 rounded-2xl bg-primary/5 dark:bg-primary/10">
+                    <p class="text-xs font-semibold mb-6 opacity-80 italic dark:text-lightText/80">Maukah Melisa memaafkan Raihan?</p>
+                    <div class="flex flex-col gap-3 relative" id="btn-container" style="min-height: 100px;">
+                        <button onclick="accept()" class="btn-premium w-full font-bold py-4 rounded-xl z-10 shadow-lg">
+                            Iya, Aku Maafin ❤️
+                        </button>
+                        <button id="btn-no" class="w-full py-2 text-[10px] opacity-30 dark:opacity-40 hover:opacity-100 transition-opacity dark:text-lightText">
+                            Nggak Dulu
+                        </button>
+                    </div>
+                </div>
+
+                <div id="congrats" class="hidden text-center py-8 animate-fade-in">
+                    <div class="text-5xl mb-4">🌻</div>
+                    <h3 class="font-serif text-xl font-bold text-primary">Terima Kasih, Sayang.</h3>
+                    <p class="text-xs opacity-60 italic mt-2 dark:text-lightText/60">Aku janji akan berusaha lebih baik.</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- MUSIC PLAYER PANEL -->
+    <div class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[88%] max-w-sm z-[100]">
+        <div class="glass p-2.5 rounded-full flex items-center shadow-2xl border border-white/40 dark:border-white/10">
+            <div id="music-disc" class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary text-xs mr-3 border border-primary/20">
+                🎵
+            </div>
+            <div class="flex-grow min-w-0">
+                <p id="song-title" class="text-[9px] font-bold truncate opacity-80 uppercase tracking-widest dark:text-lightText">Lagu Romantis 1</p>
+                <div class="flex gap-1 items-center mt-0.5">
+                    <div id="music-status" class="w-1 h-1 rounded-full bg-primary/40"></div>
+                    <span id="music-label" class="text-[7px] opacity-50 uppercase dark:text-lightText/50 tracking-tighter">Ready to Play</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-4 px-3">
+                <button onclick="togglePlay()" id="play-btn" class="text-sm opacity-70 hover:opacity-100 dark:text-lightText">▶</button>
+                <button onclick="nextMusic()" class="text-sm opacity-70 hover:opacity-100 dark:text-lightText">⏭</button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="audio-player" loop>
+        <source id="audio-source" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // --- DATA ---
+        const slides = [
+            "Halo Melisa sayang... Aku tahu belakangan ini aku sering mengecewakanmu.",
+            "Kesalahan komunikasiku yang buruk membuatmu merasa tidak dianggap dan tidak diprioritaskan. Aku benar-benar menyesal.",
+            "Aku tidak rela kehilanganmu. Bagiku, kamu adalah orang yang paling cantik, imut, dan berharga dalam hidupku.",
+            "Aku berjanji akan terus belajar lebih peka, meskipun tabiat buruk ini butuh waktu untuk diperbaiki. Tolong maafkan aku."
+        ];
+
+        const letterText = `Dengan ini saya selaku pelaku pertama Raihan Bagas Dwiputra menyatakan permohonan maaf saya yang sebesar-besarnya kepada pacar saya Melisa Apriliani yang sangat cantik, imut, lucu, dan yang sangat saya sayangi serta saya cintai setulus hati saya sehingga saya tidak rela untuk kehilangan dia.
+
+Atas kesalahan yang sering saya perbuat dan saya ulangi lagi dan lagi yaitu tentang kesalahan komunikasi saya yang kurang tepat dan terasa tidak mencintai dia hingga dia merasa tidak dicintai dan merasa tidak dianggap pacar serta merasa kecewa sedalam-dalamnya juga merasa tidak di prioritaskan.
+
+Saya yang bertanda tangan dibawah ini secara tulus:
+Nama : Raihan Bagas Dwiputra
+Jabatan : Pacar kandung Melisa Apriliani yang tidak peka dan tidak romantis
+
+Jujur saya menyesali perbuatan yang saya lakukan sehingga membuat pacar saya terasingkan dan merasa tidak menjadi prioritas utama saya. Saya tau kesalahan saya dan itu mungkin sudah berulang kali saya lakukan tetapi masih saja saya lakukan hingga sekarang. Tetapi dengan jujur saya selalu berusaha agar tidak terulang namun kesalahan yang merupakan tabiat saya selalu saya ulangi.
+
+Mungkin itu yang bisa saya sampaikan kepada pacar saya yang merasa kecewa terhadap saya. Selaku pihak 1 saya memohon maaf yang sangat besar kepada Melisa Apriliani selaku pihak 2 yaitu korban janji yang saya ucapkan berulang-ulang. Semoga saya bisa dimaafkan oleh sayangkuu yaitu Melisa Apriliani yang cantik.
+
+Demikian yang bisa saya sampaikan kepada pacar saya Melisa Apriliani.
+Salam saya salam cinta salam damai dan salam aku sayang kamu sayangkuuu.`;
+
+        const playlist = [
+            { title: "Instrumental Calm", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
+            { title: "Piano Harmony", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" },
+            { title: "Peaceful Acoustic", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" }
+        ];
+
+        let currentSlide = 0;
+        let isDark = false;
+        let currentSongIndex = 0;
+        let isPlaying = false;
+
+        // --- THEME SWITCHING ---
+        function toggleDarkMode() {
+            isDark = !isDark;
+            const body = document.body;
+            const icon = document.getElementById('mode-icon');
+            if (isDark) {
+                body.classList.replace('light', 'dark');
+                body.classList.replace('bg-lightBg', 'bg-darkBg');
+                body.classList.replace('text-darkText', 'text-lightText');
+                icon.innerText = '☀️';
+                particleColor = '#ffffff';
+            } else {
+                body.classList.replace('dark', 'light');
+                body.classList.replace('bg-darkBg', 'bg-lightBg');
+                body.classList.replace('text-lightText', 'text-darkText');
+                icon.innerText = '🌙';
+                particleColor = '#e76f51';
+            }
+        }
+
+        // --- MUSIC ENGINE ---
+        const audio = document.getElementById('audio-player');
+        const playBtn = document.getElementById('play-btn');
+        const disc = document.getElementById('music-disc');
+        const statusDot = document.getElementById('music-status');
+        const statusLabel = document.getElementById('music-label');
+
+        function togglePlay() {
+            if (isPlaying) {
+                audio.pause();
+                playBtn.innerText = '▶';
+                disc.classList.remove('animate-spin');
+                statusDot.classList.remove('animate-pulse', 'bg-primary');
+                statusDot.classList.add('bg-primary/40');
+                statusLabel.innerText = "Paused";
+            } else {
+                audio.play().catch(() => {});
+                playBtn.innerText = '⏸';
+                disc.classList.add('animate-spin');
+                disc.style.animationDuration = '4s';
+                statusDot.classList.add('animate-pulse', 'bg-primary');
+                statusDot.classList.remove('bg-primary/40');
+                statusLabel.innerText = "Playing Now";
+            }
+            isPlaying = !isPlaying;
+        }
+
+        function nextMusic() {
+            currentSongIndex = (currentSongIndex + 1) % playlist.length;
+            document.getElementById('audio-source').src = playlist[currentSongIndex].url;
+            document.getElementById('song-title').innerText = playlist[currentSongIndex].title;
+            audio.load();
+            if (isPlaying) {
+                audio.play();
+                statusLabel.innerText = "Playing Now";
+            }
+        }
+
+        // --- APP FLOW ---
+        function startJourney() {
+            document.getElementById('section-intro').classList.add('hidden');
+            const loading = document.getElementById('section-loading');
+            loading.classList.remove('hidden');
+            
+            let p = 0;
+            const intv = setInterval(() => {
+                p += 5;
+                if(p >= 100) {
+                    clearInterval(intv);
+                    loading.classList.add('hidden');
+                    document.getElementById('section-journey').classList.remove('hidden');
+                    updateJourney();
+                }
+            }, 60);
+        }
+
+        function updateJourney() {
+            const content = document.getElementById('journey-content');
+            content.classList.remove('animate-fade-in');
+            void content.offsetWidth;
+            content.innerText = slides[currentSlide];
+            content.classList.add('animate-fade-in');
+            
+            // Progres dots
+            for(let i=0; i<4; i++) {
+                const dot = document.getElementById(`dot-${i}`);
+                if (i <= currentSlide) {
+                    dot.style.backgroundColor = '#e76f51';
+                    dot.style.opacity = '1';
+                    dot.style.transform = i === currentSlide ? 'scale(1.5)' : 'scale(1)';
+                } else {
+                    dot.style.backgroundColor = 'rgba(231,111,81,0.2)';
+                    dot.style.opacity = '0.5';
+                    dot.style.transform = 'scale(1)';
+                }
+            }
+        }
+
+        function nextStep() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updateJourney();
+            } else {
+                document.getElementById('section-journey').classList.add('hidden');
+                document.getElementById('section-letter').classList.remove('hidden');
+                typeOut();
+            }
+        }
+
+        function typeOut() {
+            const el = document.getElementById('typewriter');
+            let i = 0;
+            function type() {
+                if (i < letterText.length) {
+                    el.innerHTML += letterText.charAt(i);
+                    i++;
+                    setTimeout(type, 30);
+                }
+            }
+            type();
+        }
+
+        // --- BUTTON INTERACTION ---
+        const btnNo = document.getElementById('btn-no');
+        btnNo.addEventListener('mouseover', moveBtn);
+        btnNo.addEventListener('touchstart', (e) => { e.preventDefault(); moveBtn(); });
+
+        function moveBtn() {
+            const x = (Math.random() - 0.5) * 180;
+            const y = (Math.random() - 0.5) * 80;
+            btnNo.style.transform = `translate(${x}px, ${y}px)`;
+            btnNo.style.opacity = "1";
+            btnNo.innerText = "Yakin?";
+        }
+
+        function accept() {
+            document.getElementById('final-action').classList.add('hidden');
+            document.getElementById('congrats').classList.remove('hidden');
+            speed = 10; // Speed up background particles
+        }
+
+        // --- BACKGROUND PARTICLES ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let particleColor = '#e76f51';
+        let speed = 1;
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() { this.init(); }
+            init() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + 10;
+                this.size = Math.random() * 1.8;
+                this.vy = Math.random() * 0.8 + 0.4;
+                this.alpha = Math.random() * 0.4;
+            }
+            update() {
+                this.y -= this.vy * (speed/2);
+                if (this.y < -10) this.init();
+            }
+            draw() {
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = particleColor;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for(let i=0; i<45; i++) particles.push(new Particle());
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
